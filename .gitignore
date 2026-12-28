@@ -72,3 +72,6 @@ node_modules/
 *.code-workspace
 .DS_Store
 Thumbs.db
+
+# Documentação interna de segurança
+SEGURANCA_GIT.md
