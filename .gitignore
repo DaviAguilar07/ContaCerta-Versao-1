@@ -1,0 +1,74 @@
+# ============================================================
+# ContaCerta (Versão 1) — Python + FastAPI + SQLite + JS puro
+# ============================================================
+
+# --- Segredos e variáveis de ambiente (NUNCA versionar) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa*
+id_ed25519*
+secret.key
+secrets/
+credentials*.json
+service-account*.json
+.htpasswd
+.netrc
+.npmrc
+.pypirc
+
+# --- Bancos de dados locais e dados pessoais ---
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+contacerta-backup-*.json
+contacerta-contas-*.csv
+
+# --- Logs, caixa de saída simulada, temporários e backups ---
+*.log
+outbox.log
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+*.old
+*.orig
+*.swp
+*~
+
+# --- Python: ambientes virtuais, caches e build ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# --- Node (apenas para o teste opcional do frontend) ---
+node_modules/
+
+# --- Editores e sistema operacional ---
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db

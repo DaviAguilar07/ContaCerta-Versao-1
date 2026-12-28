@@ -1,0 +1,5 @@
+# Configuração do Gitleaks (opcional). Usa as regras padrão e nada é ignorado.
+title = "ContaCerta"
+
+[extend]
+useDefault = true

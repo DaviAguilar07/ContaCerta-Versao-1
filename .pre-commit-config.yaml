@@ -1,0 +1,16 @@
+# OPCIONAL: use este arquivo somente se preferir o framework "pre-commit" (https://pre-commit.com).
+# O caminho padrão do projeto é o hook simples: python scripts/install_git_hooks.py
+# O gitleaks é baixado do GitHub na instalação do hook; nenhuma credencial é enviada a serviços externos.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4   # atualize com: pre-commit autoupdate
+    hooks:
+      - id: gitleaks
+        args: ["--config=.gitleaks.toml"]
+  - repo: local
+    hooks:
+      - id: check-secrets
+        name: verificar segredos e arquivos sensíveis
+        entry: python scripts/check_secrets.py --staged
+        language: system
+        pass_filenames: false

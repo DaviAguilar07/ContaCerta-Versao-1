@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ContaCerta: controle pessoal de contas, assinaturas e vencimentos.">
+  <meta name="referrer" content="no-referrer">
+  <title>ContaCerta — controle de contas e vencimentos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2312251f'/%3E%3Cpath d='M10 19l5 5 11-12' fill='none' stroke='%23b8f27c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+<div id="loading-bar" class="loading-bar hidden" role="progressbar" aria-label="Carregando dados"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" focusable="false"><rect width="36" height="36" rx="10" fill="#b8f27c"/><path d="M10 19l5 5 11-12" fill="none" stroke="#193e31" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">Conta<span>Certa</span><small>CONTROLE FINANCEIRO</small></span>
+    </div>
+
+    <div class="nav-label" id="nav-label">MENU</div>
+    <nav class="primary-nav" aria-labelledby="nav-label">
+      <button class="nav-item active" type="button" data-view="dashboard"><span class="nav-icon" aria-hidden="true">▦</span>Visão geral</button>
+      <button class="nav-item" type="button" data-view="accounts"><span class="nav-icon" aria-hidden="true">☰</span>Minhas contas<span class="nav-count" id="sidebar-count" aria-label="contas não pagas">0</span></button>
+      <button class="nav-item" type="button" data-view="reports"><span class="nav-icon" aria-hidden="true">▥</span>Relatórios</button>
+      <button class="nav-item" type="button" data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Configurações</button>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-bottom">
+      <div class="tip-card">
+        <div class="tip-icon" aria-hidden="true">✦</div>
+        <strong>Revise suas assinaturas</strong>
+        <p>Pequenas cobranças recorrentes somam bastante no fim do mês.</p>
+        <button type="button" id="review-subscriptions">Ver assinaturas <span aria-hidden="true">›</span></button>
+      </div>
+      <div class="sidebar-user">
+        <span class="user-avatar" aria-hidden="true">CC</span>
+        <div class="user-info"><strong>Uso pessoal</strong><span>Dados salvos neste computador</span></div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim hidden" id="sidebar-scrim"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="mobile-menu" type="button" id="mobile-menu" aria-label="Abrir menu">☰</button>
+      <div class="breadcrumb" aria-label="Você está em">
+        <span>ContaCerta</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="breadcrumb-current">Visão geral</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-label" id="today-label"></span>
+        <button class="icon-button notification-button" type="button" id="notification-button" aria-label="Ver contas vencidas">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <i id="notification-dot"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content" id="main-content" tabindex="-1">
+      <div id="api-banner" class="api-banner hidden" role="alert">
+        <span id="api-banner-text"></span>
+        <button class="button button-secondary" type="button" id="api-retry">Tentar novamente</button>
+      </div>
+
+      <!-- ===================== VISÃO GERAL ===================== -->
+      <section id="view-dashboard" class="page-view" aria-labelledby="dashboard-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow" id="greeting">VAMOS NOS ORGANIZAR?</p>
+            <h1 id="dashboard-title">Suas contas, <span>sob controle</span></h1>
+            <p class="page-subtitle">Organize vencimentos e assinaturas. “Marcar como paga” apenas registra a informação aqui — nenhum pagamento real é feito.</p>
+          </div>
+          <button class="button button-primary" type="button" id="add-account-main"><span class="button-plus" aria-hidden="true">+</span>Adicionar conta</button>
+        </div>
+
+        <div class="month-toolbar">
+          <div class="month-title">
+            <span class="calendar-icon" aria-hidden="true">▣</span>
+            <div><strong id="month-title">Resumo do mês</strong><span>Contas agrupadas pela data de vencimento</span></div>
+          </div>
+          <div class="month-select-wrap">
+            <label class="sr-only" for="month-select">Mês do resumo</label>
+            <select id="month-select"></select><span aria-hidden="true">⌄</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <div class="metric-top"><span>Despesas totais</span><span class="metric-icon icon-blue" aria-hidden="true">R$</span></div>
+            <div class="metric-value" id="metric-total">—</div>
+            <div class="metric-foot"><i class="foot-dot blue-dot"></i><span id="metric-total-note">&nbsp;</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Em aberto</span><span class="metric-icon icon-amber" aria-hidden="true">◔</span></div>
+            <div class="metric-value" id="metric-pending">—</div>
+            <div class="metric-foot"><i class="foot-dot amber-dot"></i><span id="metric-pending-note">&nbsp;</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Vencido</span><span class="metric-icon icon-red" aria-hidden="true">!</span></div>
+            <div class="metric-value" id="metric-overdue">—</div>
+            <div class="metric-foot"><i class="foot-dot red-dot"></i><span id="metric-overdue-note">&nbsp;</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Pago</span><span class="metric-icon icon-green" aria-hidden="true">✓</span></div>
+            <div class="metric-value" id="metric-paid">—</div>
+            <div class="metric-foot"><i class="foot-dot green-dot"></i><span id="metric-paid-note">&nbsp;</span></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel" aria-labelledby="chart-title">
+            <div class="panel-heading">
+              <div><h2 id="chart-title">Despesas nos últimos 6 meses</h2><p>Soma das contas por mês de vencimento, até o mês selecionado.</p></div>
+              <span class="panel-badge">6 meses</span>
+            </div>
+            <div class="chart-summary"><strong id="chart-current-total">—</strong><span id="chart-current-caption"></span></div>
+            <div class="bar-chart" id="spending-chart" role="img" aria-label="Gráfico de barras com as despesas dos últimos seis meses"></div>
+            <div class="chart-footer"><span><i class="legend-square"></i>Mês selecionado</span><span id="chart-peak-label"></span></div>
+          </section>
+
+          <section class="panel upcoming-panel" aria-labelledby="upcoming-title">
+            <div class="panel-heading">
+              <div><h2 id="upcoming-title">Próximos vencimentos</h2><p>Contas em aberto, das mais antigas às mais novas.</p></div>
+              <button class="text-button" type="button" data-open-accounts>Ver todas<span aria-hidden="true">›</span></button>
+            </div>
+            <div class="upcoming-list" id="upcoming-list"></div>
+            <div class="upcoming-bottom"><span class="mini-check-icon" aria-hidden="true">✓</span><span id="upcoming-bottom-text"></span></div>
+          </section>
+        </div>
+
+        <section class="panel categories-panel" aria-labelledby="categories-title">
+          <div class="panel-heading">
+            <div><h2 id="categories-title">Distribuição por categoria</h2><p>Como o valor do mês selecionado se divide.</p></div>
+            <button class="text-button" type="button" data-open-reports>Ver relatório<span aria-hidden="true">›</span></button>
+          </div>
+          <div class="category-content" id="category-content"></div>
+        </section>
+
+        <section class="panel accounts-panel" aria-labelledby="accounts-title">
+          <div class="panel-heading accounts-heading">
+            <div><h2 id="accounts-title">Contas e assinaturas</h2><p>Busque, filtre e gerencie seus compromissos.</p></div>
+            <button class="button button-primary" type="button" id="add-account-table"><span class="button-plus" aria-hidden="true">+</span>Nova conta</button>
+          </div>
+          <div class="table-toolbar">
+            <div class="filter-tabs" role="group" aria-label="Filtrar por situação">
+              <button class="filter-tab active" type="button" data-filter="all">Todas <span id="filter-all-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="pending">A vencer <span id="filter-pending-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="overdue">Vencidas <span id="filter-overdue-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="paid">Pagas <span id="filter-paid-count">0</span></button>
+            </div>
+            <div class="table-tools">
+              <label class="search-box"><span class="sr-only">Buscar por nome ou observação</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+                <input id="account-search" type="search" placeholder="Buscar conta…" maxlength="100" autocomplete="off">
+              </label>
+              <label class="category-filter"><span class="sr-only">Filtrar por categoria</span>
+                <select id="category-filter"><option value="all">Categorias</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="accounts-table">
+              <caption class="sr-only">Lista de contas e assinaturas</caption>
+              <thead><tr><th scope="col">CONTA</th><th scope="col">CATEGORIA</th><th scope="col">VENCIMENTO</th><th scope="col">RECORRÊNCIA</th><th scope="col">VALOR</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">AÇÕES</span></th></tr></thead>
+              <tbody id="accounts-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-empty hidden" id="table-empty">
+            <div class="empty-illustration" aria-hidden="true">+</div>
+            <strong>Nenhuma conta encontrada</strong>
+            <p>Ajuste os filtros ou cadastre uma nova conta.</p>
+            <button class="button button-primary" type="button" id="empty-add">Adicionar conta</button>
+          </div>
+          <div class="table-footer"><span id="table-showing"></span><span>Valores em reais (R$)</span></div>
+        </section>
+      </section>
+
+      <!-- ===================== MINHAS CONTAS ===================== -->
+      <section id="view-accounts" class="page-view hidden" aria-labelledby="accounts-page-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">TODAS AS CONTAS</p>
+            <h1 id="accounts-page-title">Minhas <span>contas</span></h1>
+            <p class="page-subtitle">Consulte, edite, exclua ou marque contas como pagas.</p>
+          </div>
+          <button class="button button-primary" type="button" id="add-account-page"><span class="button-plus" aria-hidden="true">+</span>Adicionar conta</button>
+        </div>
+        <div class="page-stat-strip">
+          <div><span>Total de contas</span><strong id="accounts-page-total">0</strong></div>
+          <div><span>A vencer</span><strong id="accounts-page-pending">0</strong></div>
+          <div><span>Pagas</span><strong id="accounts-page-paid">0</strong></div>
+          <div><span>Vencidas</span><strong id="accounts-page-overdue">0</strong></div>
+        </div>
+        <section class="panel accounts-panel full-accounts-panel" aria-label="Lista completa de contas">
+          <div class="table-toolbar toolbar-spaced">
+            <div class="filter-tabs" role="group" aria-label="Filtrar por situação">
+              <button class="filter-tab active" type="button" data-filter="all">Todas <span id="page-filter-all-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="pending">A vencer <span id="page-filter-pending-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="overdue">Vencidas <span id="page-filter-overdue-count">0</span></button>
+              <button class="filter-tab" type="button" data-filter="paid">Pagas <span id="page-filter-paid-count">0</span></button>
+            </div>
+            <div class="table-tools">
+              <label class="search-box"><span class="sr-only">Buscar por nome ou observação</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+                <input id="account-search-page" type="search" placeholder="Buscar conta…" maxlength="100" autocomplete="off">
+              </label>
+              <label class="category-filter"><span class="sr-only">Filtrar por categoria</span>
+                <select id="category-filter-page"><option value="all">Categorias</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="accounts-table">
+              <caption class="sr-only">Lista completa de contas</caption>
+              <thead><tr><th scope="col">CONTA</th><th scope="col">CATEGORIA</th><th scope="col">VENCIMENTO</th><th scope="col">RECORRÊNCIA</th><th scope="col">VALOR</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">AÇÕES</span></th></tr></thead>
+              <tbody id="accounts-page-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-empty hidden" id="page-table-empty">
+            <div class="empty-illustration" aria-hidden="true">+</div>
+            <strong>Nenhuma conta encontrada</strong>
+            <p>Ajuste os filtros ou cadastre uma nova conta.</p>
+          </div>
+          <div class="table-footer"><span id="page-table-showing"></span><span>Valores em reais (R$)</span></div>
+        </section>
+      </section>
+
+      <!-- ===================== RELATÓRIOS ===================== -->
+      <section id="view-reports" class="page-view hidden" aria-labelledby="reports-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">RELATÓRIOS</p>
+            <h1 id="reports-title">Para onde vai <span>o seu dinheiro</span></h1>
+            <p class="page-subtitle">Resumo do mês escolhido, agrupado pela data de vencimento das contas.</p>
+          </div>
+          <button class="button button-secondary" type="button" id="export-csv">Exportar CSV do mês</button>
+        </div>
+        <div class="month-toolbar">
+          <div class="month-title"><span class="calendar-icon" aria-hidden="true">▣</span><div><strong>Período do relatório</strong><span>Escolha o mês de vencimento</span></div></div>
+          <div class="month-select-wrap">
+            <label class="sr-only" for="report-month-select">Mês do relatório</label>
+            <select id="report-month-select"></select><span aria-hidden="true">⌄</span>
+          </div>
+        </div>
+        <div class="metrics-grid report-metrics">
+          <article class="metric-card">
+            <div class="metric-top"><span>Total do mês</span><span class="metric-icon icon-blue" aria-hidden="true">R$</span></div>
+            <div class="metric-value" id="report-total">—</div>
+            <div class="metric-foot"><i class="foot-dot blue-dot"></i><span>Soma de todas as contas do mês</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Valor médio por conta</span><span class="metric-icon icon-amber" aria-hidden="true">≈</span></div>
+            <div class="metric-value" id="report-average">—</div>
+            <div class="metric-foot"><i class="foot-dot amber-dot"></i><span>Total do mês ÷ nº de contas</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Contas recorrentes</span><span class="metric-icon icon-green" aria-hidden="true">↻</span></div>
+            <div class="metric-value" id="report-recurring">—</div>
+            <div class="metric-foot"><i class="foot-dot green-dot"></i><span>Semanais, mensais ou anuais</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Taxa de contas pagas</span><span class="metric-icon icon-green" aria-hidden="true">✓</span></div>
+            <div class="metric-value" id="report-rate">—</div>
+            <div class="metric-foot"><i class="foot-dot green-dot"></i><span>Contas pagas ÷ contas do mês</span></div>
+          </article>
+        </div>
+        <div class="dashboard-grid report-grid">
+          <section class="panel" aria-labelledby="report-chart-title">
+            <div class="panel-heading"><div><h2 id="report-chart-title">Evolução em 6 meses</h2><p>Soma das contas por mês de vencimento.</p></div></div>
+            <div class="bar-chart report-chart" id="report-chart" role="img" aria-label="Gráfico de barras com a evolução das despesas em seis meses"></div>
+          </section>
+          <section class="panel" aria-labelledby="report-cat-title">
+            <div class="panel-heading"><div><h2 id="report-cat-title">Por categoria</h2><p>Participação de cada categoria no total.</p></div></div>
+            <div class="report-category-list" id="report-category-list"></div>
+          </section>
+        </div>
+        <section class="panel accounts-panel" aria-labelledby="report-table-title">
+          <div class="panel-heading accounts-heading"><div><h2 id="report-table-title">Resumo por categoria</h2><p>Quantidade, soma e percentual do total do mês.</p></div></div>
+          <div class="table-wrap">
+            <table class="accounts-table report-table">
+              <caption class="sr-only">Resumo por categoria</caption>
+              <thead><tr><th scope="col">CATEGORIA</th><th scope="col">CONTAS</th><th scope="col">SOMA</th><th scope="col">% DO TOTAL</th></tr></thead>
+              <tbody id="report-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===================== CONFIGURAÇÕES ===================== -->
+      <section id="view-settings" class="page-view hidden" aria-labelledby="settings-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">PREFERÊNCIAS</p>
+            <h1 id="settings-title">Seus <span>dados</span></h1>
+            <p class="page-subtitle">Backup, importação e informações sobre onde seus dados ficam.</p>
+          </div>
+        </div>
+
+        <section class="panel settings-card">
+          <div class="settings-section">
+            <div class="settings-icon" aria-hidden="true">⌂</div>
+            <div class="settings-copy">
+              <h2>Onde seus dados ficam</h2>
+              <p>Tudo é gravado no banco SQLite local desta instalação (arquivo <code>data/contacerta.db</code>). Nada é enviado para a internet e nenhuma chave de API é usada no navegador.</p>
+              <ul class="settings-list">
+                <li>Este é um protótipo acadêmico de uso individual: não há login nem contas de usuário.</li>
+                <li>Os avisos de vencimento aparecem apenas enquanto o aplicativo está aberto. Alertas por e-mail ou notificações do sistema são recursos futuros.</li>
+                <li>Marcar uma conta como paga só registra a informação aqui; o aplicativo não acessa bancos nem movimenta dinheiro.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel settings-card">
+          <div class="settings-section">
+            <div class="settings-icon" aria-hidden="true">⇩</div>
+            <div class="settings-copy">
+              <h2>Backup dos dados</h2>
+              <p>Exporte todas as contas em um arquivo JSON ou restaure um backup anterior. A importação <strong>substitui todos os dados atuais</strong> e pede confirmação antes de continuar.</p>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="button button-primary" type="button" id="backup-json">Exportar backup (JSON)</button>
+            <label class="button button-secondary import-label" for="import-json">Importar backup</label>
+            <input class="sr-only" id="import-json" type="file" accept="application/json,.json">
+          </div>
+          <p class="settings-note" id="settings-note" role="status"></p>
+        </section>
+
+        <section class="panel settings-card danger-zone">
+          <div class="settings-section">
+            <div class="settings-icon" aria-hidden="true">!</div>
+            <div class="settings-copy">
+              <h2>Dados de exemplo</h2>
+              <p>Carregue contas fictícias para testar o aplicativo. Isso <strong>substitui todos os dados atuais</strong>. Exporte um backup antes, se precisar.</p>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="button button-danger" type="button" id="reset-demo">Carregar dados de exemplo</button>
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>© <span id="footer-year"></span> ContaCerta · projeto acadêmico</span>
+        <span>Valores e datas em horário local</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CONTA ===================== -->
+<div class="modal-backdrop hidden" id="account-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">CONTA</p>
+        <h2 id="modal-title">Adicionar nova conta</h2>
+        <p id="modal-description">Preencha os dados para organizar seu próximo vencimento.</p>
+      </div>
+      <button class="modal-close" type="button" id="modal-close" aria-label="Fechar">×</button>
+    </div>
+    <form id="account-form" novalidate>
+      <input type="hidden" id="account-id">
+      <div class="form-grid">
+        <label class="form-field field-full"><span>Nome <b aria-hidden="true">*</b></span>
+          <input id="account-name" type="text" maxlength="120" required autocomplete="off" placeholder="Ex.: Internet residencial">
+        </label>
+        <label class="form-field"><span>Valor <b aria-hidden="true">*</b></span>
+          <div class="input-prefix"><span aria-hidden="true">R$</span>
+            <input id="account-amount" type="number" inputmode="decimal" step="0.01" min="0.01" max="9999999.99" required placeholder="0,00">
+          </div>
+        </label>
+        <label class="form-field"><span>Categoria <b aria-hidden="true">*</b></span>
+          <select id="account-category" required></select>
+        </label>
+        <label class="form-field"><span>Vencimento <b aria-hidden="true">*</b></span>
+          <input id="account-due-date" type="date" min="2000-01-01" max="2100-12-31" required>
+        </label>
+        <label class="form-field"><span>Recorrência</span>
+          <select id="account-recurrence">
+            <option value="once">Pagamento único</option>
+            <option value="weekly">Semanal</option>
+            <option value="monthly" selected>Mensal</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </label>
+        <label class="form-field field-full"><span>Observação <small>(opcional)</small></span>
+          <input id="account-notes" type="text" maxlength="500" autocomplete="off" placeholder="Ex.: Plano de fibra 300 Mega">
+        </label>
+      </div>
+      <div class="form-error hidden" id="form-error" role="alert"></div>
+      <div class="modal-footer">
+        <button class="button button-secondary" type="button" id="modal-cancel">Cancelar</button>
+        <button class="button button-primary" type="submit" id="save-account">Salvar conta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CONFIRMAÇÃO ===================== -->
+<div class="confirm-backdrop hidden" id="confirm-modal">
+  <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-symbol" aria-hidden="true">!</div>
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-message"></p>
+    <div class="confirm-actions">
+      <button class="button button-secondary" type="button" id="confirm-cancel">Cancelar</button>
+      <button class="button button-primary" type="button" id="confirm-accept">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
