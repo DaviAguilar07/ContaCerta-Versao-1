@@ -7,6 +7,23 @@ Aplicação web para controlar contas, assinaturas e vencimentos pessoais.
 - **Frontend:** HTML, CSS e JavaScript puros (servidos pelo próprio FastAPI, em uma única URL)
 - **Testes:** `unittest`/`pytest`
 
+## Contexto acadêmico: projeto Simula & Simplifica
+
+Este projeto foi desenvolvido para o **Simula & Simplifica**, um projeto interno da **Faculdade Anhanguera**, que também reúne alunos de outras faculdades de todo o Brasil.
+
+**Resultados nas etapas (com esta versão do app):**
+
+| Etapa | Foco | Colocação |
+|---|---|---|
+| 1ª etapa | Inicialização do projeto e apresentação da ideia do app | **1º lugar** |
+| 2ª etapa | Início da conclusão do projeto | **4º lugar** |
+
+## Desenvolvido com o auxílio de Inteligência Artificial
+
+O ContaCerta foi **realizado com o auxílio de IA**. Isso é intencional: a proposta do Simula & Simplifica é aperfeiçoar o uso da IA no mercado de trabalho e ajudar na evolução dos alunos na utilização **correta e consciente** da IA para automações e aplicativos.
+
+Na prática, a IA foi usada como assistente de programação. Ela gerou código a partir de requisitos definidos por mim (tecnologias, regras de negócio, segurança e testes). Eu revisei o resultado, rodei o projeto, corrigi problemas e validei com testes automatizados.
+
 ## Instalação e execução
 
 Windows (PowerShell):
@@ -133,3 +150,9 @@ Variáveis opcionais: `CONTACERTA_DB`, `CONTACERTA_RATE_READ/WRITE/HEAVY`, `CONT
 - Não é possível reabrir uma conta paga por engano (edite/exclua a conta ou a ocorrência gerada).
 - Fontes (DM Sans/Manrope) não são carregadas da internet; sem elas, usa-se a fonte do sistema. Para usá-las, hospede-as em `app/static/`.
 - Backup JSON e dados: guarde `data/contacerta.db` e os backups em local seguro; ambos contêm seus dados financeiros.
+
+## Melhorias futuras
+
+- Sistema de login com e-mail.
+- Notificações por e-mail e WhatsApp.
+- Aperfeiçoamento do dashboard e do front-end.
